@@ -2054,7 +2054,7 @@ __metadata:
     path: "npm:0.12.7"
     postcss: "npm:8.5.33"
     postcss-loader: "npm:8.2.1"
-    simple-datatables: "npm:10.3.0"
+    simple-datatables: "npm:10.4.0"
     style-loader: "npm:4.0.0"
     webpack: "npm:5.113.0"
     webpack-cli: "npm:7.3.1"
@@ -2635,13 +2635,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"simple-datatables@npm:10.3.0":
-  version: 10.3.0
-  resolution: "simple-datatables@npm:10.3.0"
+"simple-datatables@npm:10.4.0":
+  version: 10.4.0
+  resolution: "simple-datatables@npm:10.4.0"
   dependencies:
     dayjs: "npm:^1.11.21"
     diff-dom: "npm:5.2.1"
-  checksum: 10/08ce0178f411ef2f7de10c4e9d13cc0d451560fc2589cf796d57346099579288a377265edd1e1559d717ad13dde785cb9bd40321446038285e466fe52557f9fe
+  checksum: 10/4e85aa322d6073aa3463ec75479adae73d8ffcfdee7d11002d62a815e6ccb1d51e93f295a6da41db0b6e48987131a72da97627fb5450611916289ec26633f110
   languageName: node
   linkType: hard
 
