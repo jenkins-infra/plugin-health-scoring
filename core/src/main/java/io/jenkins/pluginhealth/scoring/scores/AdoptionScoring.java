@@ -37,6 +37,7 @@ import io.jenkins.pluginhealth.scoring.model.Plugin;
 import io.jenkins.pluginhealth.scoring.model.ProbeResult;
 import io.jenkins.pluginhealth.scoring.model.Resolution;
 import io.jenkins.pluginhealth.scoring.model.ScoringComponentResult;
+import io.jenkins.pluginhealth.scoring.probes.LastCommitBeforeGracePeriodProbe;
 import io.jenkins.pluginhealth.scoring.probes.LastCommitDateProbe;
 import io.jenkins.pluginhealth.scoring.probes.UpForAdoptionProbe;
 
@@ -111,10 +112,17 @@ public class AdoptionScoring extends Scoring {
 
                     @Override
                     public ScoringComponentResult getScore(Plugin plugin, Map<String, ProbeResult> probeResults) {
-                        final ProbeResult probeResult = probeResults.get(LastCommitDateProbe.KEY);
+                        final ProbeResult probeResult = probeResults.getOrDefault(
+                                LastCommitBeforeGracePeriodProbe.KEY, probeResults.get(LastCommitDateProbe.KEY));
                         if (probeResult == null || ProbeResult.Status.ERROR.equals(probeResult.status())) {
                             return new ScoringComponentResult(
                                     -100, 100, List.of("Cannot determine the last commit date."));
+                        }
+                        if (LastCommitBeforeGracePeriodProbe.NO_COMMIT.equals(probeResult.message())) {
+                            return new ScoringComponentResult(
+                                    100,
+                                    getWeight(),
+                                    List.of("All commits are within the 7-day release grace period."));
                         }
                         final long days = getTimeBetweenLastCommitAndDate(
                                         (String) probeResult.message(),
@@ -216,6 +224,6 @@ public class AdoptionScoring extends Scoring {
 
     @Override
     public int version() {
-        return 7;
+        return 8;
     }
 }
