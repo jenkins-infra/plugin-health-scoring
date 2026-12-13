@@ -82,7 +82,7 @@
 
     <jjwt.version>0.13.0</jjwt.version>
     <testcontainers.version>2.0.5</testcontainers.version>
-    <spring-boot.version>4.1.1</spring-boot.version>
+    <spring-boot.version>4.1.2</spring-boot.version>
     <mockito.version>5.23.0</mockito.version>
   </properties>
 
@@ -116,7 +116,7 @@
       <dependency>
         <groupId>com.squareup.okhttp3</groupId>
         <artifactId>okhttp-jvm</artifactId>
-        <version>5.5.0</version>
+        <version>5.5.1</version>
       </dependency>
       <dependency>
         <groupId>io.jsonwebtoken</groupId>
@@ -136,7 +136,7 @@
       <dependency>
         <groupId>org.apache.maven</groupId>
         <artifactId>maven-model</artifactId>
-        <version>3.9.16</version>
+        <version>3.10.2</version>
       </dependency>
       <dependency>
         <groupId>org.kohsuke</groupId>
@@ -165,7 +165,7 @@
         <plugin>
           <groupId>com.diffplug.spotless</groupId>
           <artifactId>spotless-maven-plugin</artifactId>
-          <version>3.10.1</version>
+          <version>3.11.0</version>
           <configuration>
             <ratchetFrom>origin/main</ratchetFrom>
             <java>
@@ -224,7 +224,7 @@
             <dependency>
               <groupId>com.puppycrawl.tools</groupId>
               <artifactId>checkstyle</artifactId>
-              <version>14.1.0</version>
+              <version>14.4.0</version>
             </dependency>
           </dependencies>
         </plugin>
@@ -240,7 +240,7 @@
         </plugin>
         <plugin>
           <artifactId>maven-failsafe-plugin</artifactId>
-          <version>3.5.6</version>
+          <version>3.6.1</version>
           <configuration>
             <classesDirectory>${project.build.outputDirectory}</classesDirectory>
             <argLine>@{argLine} -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
@@ -265,7 +265,7 @@
         </plugin>
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.6.0</version>
+          <version>3.6.1</version>
           <configuration>
             <argLine>@{argLine} -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
           </configuration>
@@ -273,7 +273,7 @@
         <plugin>
           <groupId>org.jacoco</groupId>
           <artifactId>jacoco-maven-plugin</artifactId>
-          <version>0.8.15</version>
+          <version>0.8.16</version>
           <configuration>
             <formats>
               <format>XML</format>
@@ -301,7 +301,7 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>tidy-maven-plugin</artifactId>
-        <version>1.4.0</version>
+        <version>1.5.0</version>
         <executions>
           <execution>
             <id>tidy-pom</id>
