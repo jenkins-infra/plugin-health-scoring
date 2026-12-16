@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2023-2025 Jenkins Infra
+ * Copyright (c) 2023-2026 Jenkins Infra
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -34,6 +34,7 @@ import io.jenkins.pluginhealth.scoring.probes.DeprecatedPluginProbe;
 import io.jenkins.pluginhealth.scoring.probes.InstallationStatProbe;
 import io.jenkins.pluginhealth.scoring.probes.JenkinsCoreProbe;
 import io.jenkins.pluginhealth.scoring.probes.KnownSecurityVulnerabilityProbe;
+import io.jenkins.pluginhealth.scoring.probes.LastCommitBeforeGracePeriodProbe;
 import io.jenkins.pluginhealth.scoring.probes.LastCommitDateProbe;
 import io.jenkins.pluginhealth.scoring.probes.Probe;
 import io.jenkins.pluginhealth.scoring.probes.ProbeContext;
@@ -63,6 +64,7 @@ public class ProbeService {
             InstallationStatProbe.KEY,
             JenkinsCoreProbe.KEY,
             LastCommitDateProbe.KEY,
+            LastCommitBeforeGracePeriodProbe.KEY,
             PullRequestProbe.KEY);
 
     @Transactional(readOnly = true)

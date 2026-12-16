@@ -35,6 +35,7 @@ import java.util.Map;
 import io.jenkins.pluginhealth.scoring.model.Plugin;
 import io.jenkins.pluginhealth.scoring.model.ProbeResult;
 import io.jenkins.pluginhealth.scoring.model.ScoreResult;
+import io.jenkins.pluginhealth.scoring.probes.LastCommitBeforeGracePeriodProbe;
 import io.jenkins.pluginhealth.scoring.probes.LastCommitDateProbe;
 import io.jenkins.pluginhealth.scoring.probes.UpForAdoptionProbe;
 
@@ -44,6 +45,75 @@ class AdoptionScoringTest extends AbstractScoringTest<AdoptionScoring> {
     @Override
     AdoptionScoring getSpy() {
         return spy(AdoptionScoring.class);
+    }
+
+    @Test
+    void shouldGiveARevivedPluginTimeToRelease() {
+        final ZonedDateTime release = ZonedDateTime.now().minusYears(5);
+        final Plugin plugin = pluginWithGracePeriodResult(
+                release,
+                ProbeResult.success(
+                        LastCommitBeforeGracePeriodProbe.KEY,
+                        release.minusDays(1).format(DateTimeFormatter.ISO_DATE_TIME),
+                        1));
+
+        final ScoreResult result = getSpy().apply(plugin);
+        assertThat(result.value()).isEqualTo(67);
+        assertThat(result.componentsResults().stream().flatMap(component -> component.reasons().stream()))
+                .contains("The latest release is more recent than the latest commit on the plugin.");
+    }
+
+    @Test
+    void shouldStillPenalizeOlderUnreleasedChanges() {
+        final Plugin plugin = pluginWithGracePeriodResult(
+                ZonedDateTime.now().minusYears(5),
+                ProbeResult.success(
+                        LastCommitBeforeGracePeriodProbe.KEY,
+                        ZonedDateTime.now().minusDays(8).format(DateTimeFormatter.ISO_DATE_TIME),
+                        1));
+        final ScoreResult result = getSpy().apply(plugin);
+        assertThat(result.value()).isZero();
+        assertThat(result.componentsResults().stream().flatMap(component -> component.reasons().stream()))
+                .contains("There is more than 4 years between the last release and the last commit.");
+    }
+
+    @Test
+    void shouldGiveFullPointsWhenAllCommitsAreInGrace() {
+        final Plugin plugin = pluginWithGracePeriodResult(
+                ZonedDateTime.now().minusYears(5),
+                ProbeResult.success(
+                        LastCommitBeforeGracePeriodProbe.KEY, LastCommitBeforeGracePeriodProbe.NO_COMMIT, 1));
+        final ScoreResult result = getSpy().apply(plugin);
+        assertThat(result.value()).isEqualTo(67);
+        assertThat(result.componentsResults().stream().flatMap(component -> component.reasons().stream()))
+                .contains("All commits are within the 7-day release grace period.");
+    }
+
+    @Test
+    void shouldNotTreatAFailedGracePeriodProbeAsSuccess() {
+        final Plugin plugin = pluginWithGracePeriodResult(
+                ZonedDateTime.now().minusYears(5),
+                ProbeResult.error(LastCommitBeforeGracePeriodProbe.KEY, "Could not access the plugin repository.", 1));
+        assertThat(getSpy().apply(plugin).componentsResults().stream()
+                        .flatMap(component -> component.reasons().stream()))
+                .contains("Cannot determine the last commit date.");
+    }
+
+    private Plugin pluginWithGracePeriodResult(ZonedDateTime release, ProbeResult graceResult) {
+        final Plugin plugin = mock(Plugin.class);
+        when(plugin.getReleaseTimestamp()).thenReturn(release);
+        when(plugin.getDetails())
+                .thenReturn(Map.of(
+                        UpForAdoptionProbe.KEY,
+                        ProbeResult.success(UpForAdoptionProbe.KEY, "This plugin is not up for adoption.", 1),
+                        LastCommitDateProbe.KEY,
+                        ProbeResult.success(
+                                LastCommitDateProbe.KEY,
+                                ZonedDateTime.now().minusHours(1).format(DateTimeFormatter.ISO_DATE_TIME),
+                                1),
+                        LastCommitBeforeGracePeriodProbe.KEY,
+                        graceResult));
+        return plugin;
     }
 
     @Test
