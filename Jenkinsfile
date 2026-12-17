@@ -4,7 +4,7 @@
 final String cronPattern = env.BRANCH_IS_PRIMARY ? '@daily' : ''
 
 // Docker is required for Integration Tests.
-final String agentLabel = infra.isInfra() ? 'linux-amd64-docker' : 'docker && linux-amd64 && spot'
+final String agentLabel = infra.isInfraCiController() ? 'linux-amd64-docker' : 'docker && linux-amd64 && spot'
 
 pipeline {
   agent {
@@ -35,7 +35,7 @@ pipeline {
           infra.withArtifactCachingProxy() {
             def OPTS = env.MAVEN_SETTINGS ? "-s ${MAVEN_SETTINGS}" : ''
             // TODO enable spotless on infra when we understand why fetching origin/main is not enough
-            OPTS += env.TAG_NAME || infra.isInfra() ? ' -Dspotless.check.skip=true' : ''
+            OPTS += env.TAG_NAME || infra.isInfraCiController() ? ' -Dspotless.check.skip=true' : ''
             withEnv(["OPTS=${OPTS}"]) {
               sh '''
                 ./mvnw -V \
@@ -82,7 +82,7 @@ pipeline {
         buildDockerAndPublishImage('plugin-health-scoring', [
           dockerfile: 'war/src/main/docker/Dockerfile',
           unstash: 'binary',
-          disablePublication: !infra.isInfra(),
+          disablePublication: !infra.isInfraCiController(),
           publishToPrivateAzureRegistry: true,
           targetplatforms: 'linux/arm64',
           automaticSemanticVersioning: false,
