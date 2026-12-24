@@ -52,13 +52,15 @@ public class ProbeService {
     private final PluginRepository pluginRepository;
 
     public ProbeService(List<Probe> probes, PluginRepository pluginRepository) {
-        this.probes = List.copyOf(probes);
+        final List<Probe> copy = List.copyOf(probes);
         final Set<String> keys = new HashSet<>();
-        for (Probe probe : this.probes) {
+        copy.forEach(probe -> {
             if (!keys.add(probe.key())) {
                 throw new IllegalArgumentException("Duplicate probe key: " + probe.key());
             }
-        }
+        });
+        super();
+        this.probes = copy;
         this.pluginRepository = pluginRepository;
     }
 

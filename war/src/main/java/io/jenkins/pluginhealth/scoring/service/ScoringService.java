@@ -39,13 +39,15 @@ public class ScoringService {
     private final List<Scoring> scoringList;
 
     public ScoringService(List<Scoring> scoringList) {
-        this.scoringList = List.copyOf(scoringList);
+        final List<Scoring> copy = List.copyOf(scoringList);
         final Set<String> keys = new HashSet<>();
-        for (Scoring scoring : this.scoringList) {
+        copy.forEach(scoring -> {
             if (!keys.add(scoring.key())) {
                 throw new IllegalArgumentException("Duplicate scoring key: " + scoring.key());
             }
-        }
+        });
+        super();
+        this.scoringList = copy;
     }
 
     public List<Scoring> getScoringList() {
