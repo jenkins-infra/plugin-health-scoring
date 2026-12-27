@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2023 Jenkins Infra
+ * Copyright (c) 2023-2026 Jenkins Infra
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -21,14 +21,18 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package io.jenkins.pluginhealth.scoring.probes;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -59,23 +63,28 @@ public class JSR305Probe extends Probe {
         final Path scmRepository = context.getScmRepository().get();
 
         /* The "maxDepth" is set to Integer.MAX_VALUE because a repository can have multiple modules with class files in it. We do not want to miss any ".java" file.  */
-        try (Stream<Path> javaFiles = Files.find(scmRepository, Integer.MAX_VALUE, (path, $) -> Files.isRegularFile(path) && path.getFileName().toString().endsWith(".java"))) {
+        try (Stream<Path> javaFiles = Files.find(
+                scmRepository,
+                Integer.MAX_VALUE,
+                (path, $) -> Files.isRegularFile(path)
+                        && path.getFileName().toString().endsWith(".java"))) {
             Set<String> javaFilesWithDetectedImports = javaFiles
-                .filter(this::containsImports)
-                .map(javaFile -> javaFile.getFileName().toString())
-                .collect(Collectors.toSet());
+                    .filter(this::containsImports)
+                    .map(javaFile -> javaFile.getFileName().toString())
+                    .collect(Collectors.toSet());
 
             return javaFilesWithDetectedImports.isEmpty()
-                ? this.success(String.format("%s at %s plugin.", getValidMessage(), plugin.getName()))
-                : this.success(String.format(
-                    "%s at %s plugin for %s",
-                    getInvalidMessage(),
-                    plugin.getName(),
-                    javaFilesWithDetectedImports.stream().sorted(Comparator.naturalOrder()).collect(Collectors.joining(", "))
-            ));
-        } catch (IOException ex) {
-            LOGGER.error("Could not browse the plugin folder during {} probe.", key(), ex);
-            return this.error(String.format("Could not browse the plugin folder during %s probe.", plugin.getName()));
+                    ? this.success(String.format("%s at %s plugin.", getValidMessage(), plugin.getName()))
+                    : this.success(String.format(
+                            "%s at %s plugin for %s",
+                            getInvalidMessage(),
+                            plugin.getName(),
+                            javaFilesWithDetectedImports.stream()
+                                    .sorted(Comparator.naturalOrder())
+                                    .collect(Collectors.joining(", "))));
+        } catch (IOException | UncheckedIOException ex) {
+            LOGGER.error("Could not inspect Java sources for {} during {} probe.", plugin.getName(), key(), ex);
+            return this.error(String.format("Could not inspect Java sources for %s.", plugin.getName()));
         }
     }
 
@@ -87,21 +96,6 @@ public class JSR305Probe extends Probe {
     @Override
     public String getDescription() {
         return "The probe checks for deprecated annotations.";
-    }
-
-    /**
-     * Fetches all the import for the given file.
-     *
-     * @param javaFile The file to read and fetch the import from.
-     * @return a List with imports is returned when imports are found. Otherwise, an empty list is returned.
-     */
-    private List<String> getAllImportsInTheFile(Path javaFile) {
-        try (Stream<String> importStatements = Files.lines(javaFile).filter(line -> line.startsWith("import")).map(this::getFullyQualifiedImportName)) {
-            return importStatements.toList();
-        } catch (IOException ex) {
-            LOGGER.error("Could not browse the {} plugin folder during probe.", key(), ex);
-        }
-        return List.of();
     }
 
     /**
@@ -135,19 +129,47 @@ public class JSR305Probe extends Probe {
         return importStatement.replace("import ", "").replace(";", "").trim();
     }
 
-    /**
-     * Checks whether the file contains the required imports.
-     *
-     * @param javaFile The file to fetch all the imports for.
-     * @return boolean {@code true} if the file contains all imports. {@code false} otherwise.
-     */
     private boolean containsImports(Path javaFile) {
-        List<String> imports = getAllImportsInTheFile(javaFile);
-        return imports.stream().anyMatch(line -> line.startsWith(getImportToCheck()));
+        try (BufferedInputStream input = new BufferedInputStream(Files.newInputStream(javaFile));
+                BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(input, consumeByteOrderMark(input).newDecoder()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                // A source such as UTF-16 without a byte order mark must not look like an empty import list.
+                if (line.indexOf('\0') >= 0) {
+                    throw new IOException("Unexpected NUL in Java source");
+                }
+                if (line.startsWith("import")
+                        && getFullyQualifiedImportName(line).startsWith(getImportToCheck())) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (IOException ex) {
+            throw new UncheckedIOException("Could not read " + javaFile, ex);
+        }
+    }
+
+    private static Charset consumeByteOrderMark(BufferedInputStream input) throws IOException {
+        input.mark(3);
+        int first = input.read();
+        int second = input.read();
+        if (first == 0xFE && second == 0xFF) {
+            return StandardCharsets.UTF_16BE;
+        }
+        if (first == 0xFF && second == 0xFE) {
+            return StandardCharsets.UTF_16LE;
+        }
+        if (first == 0xEF && second == 0xBB && input.read() == 0xBF) {
+            return StandardCharsets.UTF_8;
+        }
+        input.reset();
+        // Import names here are ASCII. A byte-preserving mapping also handles legacy comments in non-UTF-8 sources.
+        return StandardCharsets.ISO_8859_1;
     }
 
     @Override
     public long getVersion() {
-        return 1;
+        return 2;
     }
 }
