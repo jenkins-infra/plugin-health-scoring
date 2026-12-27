@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Jenkins Infra
+ * Copyright (c) 2025-2026 Jenkins Infra
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -54,7 +54,7 @@ public class DependencyManagementScoring extends Scoring {
 
     @Override
     public String description() {
-        return "We encourage the usage of Dependency Management tools";
+        return "We encourage automated dependency updates with Dependabot or Renovate";
     }
 
     @Override
@@ -88,6 +88,25 @@ public class DependencyManagementScoring extends Scoring {
                         && ProbeResult.Status.SUCCESS.equals(renovate.status())
                         && "Renovate is configured.".equals(renovate.message())) {
                     return manageOpenDependencyPullRequestValue(plugin, renovate, pullRequestCount);
+                }
+
+                if (dependabot != null
+                        && ProbeResult.Status.SUCCESS.equals(dependabot.status())
+                        && "Dependabot is not configured.".equals(dependabot.message())
+                        && renovate != null
+                        && ProbeResult.Status.SUCCESS.equals(renovate.status())
+                        && "Renovate is not configured.".equals(renovate.message())) {
+                    return new ScoringComponentResult(
+                            0,
+                            getWeight(),
+                            List.of("Neither Dependabot nor Renovate is configured."),
+                            List.of(
+                                    new Resolution(
+                                            "Configure Dependabot to keep dependencies up to date.",
+                                            "https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuring-dependabot-version-updates"),
+                                    new Resolution(
+                                            "Alternatively, configure Renovate to keep dependencies up to date.",
+                                            "https://docs.renovatebot.com/getting-started/installing-onboarding/")));
                 }
 
                 return new ScoringComponentResult(
@@ -135,6 +154,6 @@ public class DependencyManagementScoring extends Scoring {
 
     @Override
     public int version() {
-        return 1;
+        return 2;
     }
 }
