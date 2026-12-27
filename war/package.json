@@ -19,7 +19,7 @@
     "postcss": "8.5.34",
     "postcss-loader": "8.2.2",
     "style-loader": "4.0.0",
-    "webpack": "5.113.0",
+    "webpack": "5.114.3",
     "webpack-cli": "7.3.3",
     "webpack-remove-empty-scripts": "1.1.1"
   },
