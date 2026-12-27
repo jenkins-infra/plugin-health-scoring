@@ -1620,9 +1620,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"less-loader@npm:13.1.2":
-  version: 13.1.2
-  resolution: "less-loader@npm:13.1.2"
+"less-loader@npm:13.1.3":
+  version: 13.1.3
+  resolution: "less-loader@npm:13.1.3"
   dependencies:
     "@types/less": "npm:^3.0.8"
   peerDependencies:
@@ -1634,7 +1634,7 @@ __metadata:
       optional: true
     webpack:
       optional: true
-  checksum: 10/edad45e00c26065f17e4f690628425ada8e1fe987a9acf67d2e0f0a7a31c1abfe69243ae7c062ebaf418c61b7814713c10407e0e62388c54ee0b40a8bda6b2d6
+  checksum: 10/f970950a62c2836f8121bd258e2050f90223154aa4c27f92fa1891642628d2d7d4baa3c0b444df3d368372ba4bd613dbb5d92dcd5e4854596dce41fba12b1fca
   languageName: node
   linkType: hard
 
@@ -2049,7 +2049,7 @@ __metadata:
     echarts: "npm:6.1.0"
     ionicons: "npm:8.1.1"
     less: "npm:4.9.1"
-    less-loader: "npm:13.1.2"
+    less-loader: "npm:13.1.3"
     mini-css-extract-plugin: "npm:2.10.2"
     path: "npm:0.12.7"
     postcss: "npm:8.5.34"
