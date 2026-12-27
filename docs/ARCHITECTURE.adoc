@@ -54,6 +54,13 @@ Each implementation have a coefficient which dictate how important to the global
 Each implementation can use one or many `ProbeResult` of a plugin, in order to determine its score.
 The value the score is a `float` between 0 and 1.
 
+The adoption score gives maintainers seven days to release newly merged work.
+Its release-to-commit gap uses the most recent relevant first-parent commit whose committer date is at least seven days old.
+This avoids treating an old commit on a recently merged branch as overdue work immediately after the merge.
+For plugins in a repository subfolder, only commits changing that folder count.
+If all relevant commits are still within the grace period, this component awards full points; older unreleased work still incurs the existing penalties.
+The separate last-commit probe continues to report the actual latest date for source-change detection.
+
 The link:../war/src/main/java/io/jenkins/pluginhealth/scoring/scores/ScoringEngine.java[`ScoringEngine`] is responsible to execute each `Scoring` implementation on every plugin.
 However, if the last score of a plugin was computed more recently than the most recent `ProbeResult` for a plugin, the scoring implementation is skipped.
 This because the same score would be generated.
